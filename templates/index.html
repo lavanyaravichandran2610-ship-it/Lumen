@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumen AI</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", sans-serif;
+}
+
+body {
+    background: #0f172a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+@media (max-width: 600px) {
+.chat-wrapper {
+    width: 450px;
+    height: 600px;
+    background: #111827;
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
+
+/* HEADER */
+.header {
+    background: #1f2937;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* CHAT AREA */
+#chat-box {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    background: #0f172a;
+    display: flex;
+    flex-direction: column;
+}
+
+/* MESSAGE STYLE */
+.msg {
+    padding: 10px 14px;
+    border-radius: 12px;
+    margin: 8px 0;
+    max-width: 75%;
+    line-height: 1.4;
+    font-size: 14px;
+     transition: all 0.3s ease;
+}
+
+.user {
+    align-self: flex-end;
+    background: #3b82f6;
+    color: white;
+}
+
+.bot {
+    align-self: flex-start;
+    background: #1f2937;
+    color: #e5e7eb;
+}
+
+/* INPUT AREA */
+.input-area {
+    display: flex;
+    padding: 10px;
+    background: #1f2937;
+}
+
+input {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    outline: none;
+    border-radius: 8px;
+    background: #111827;
+    color: white;
+}
+
+button {
+    margin-left: 8px;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #3b82f6;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #2563eb;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="chat-wrapper">
+
+    <div class="header">✨ Lumen AI Assistant</div>
+
+    <div id="chat-box"></div>
+
+    <div class="input-area">
+        <input id="input" placeholder="Message Lumen..." />
+        <button onclick="sendMessage()">➤</button>
+    </div>
+
+</div>
+
+<script>
+function addMessage(text, type) {
+    let chatBox = document.getElementById("chat-box");
+
+    let msg = document.createElement("div");
+    msg.classList.add("msg", type);
+    msg.style.opacity = 0;
+    msg.style.transform = "translateY(10px)";
+    msg.innerHTML = text;
+
+    chatBox.appendChild(msg);
+
+    setTimeout(() => {
+        msg.style.transition = "0.3s ease";
+        msg.style.opacity = 1;
+        msg.style.transform = "translateY(0px)";
+    }, 50);
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function showTyping() {
+    let chatBox = document.getElementById("chat-box");
+
+    let typing = document.createElement("div");
+    typing.classList.add("msg", "bot");
+    typing.id = "typing";
+    typing.innerHTML = "Lumen is typing...";
+    chatBox.appendChild(typing);
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function removeTyping() {
+    let typing = document.getElementById("typing");
+    if (typing) typing.remove();
+}
+
+async function sendMessage() {
+    let input = document.getElementById("input");
+    let message = input.value.trim();
+    if (!message) return;
+
+    addMessage(message, "user");
+    input.value = "";
+
+    showTyping();
+
+    let res = await fetch("/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message})
+    });
+
+    let data = await res.json();
+
+    removeTyping();
+
+    // 🔥 typing delay effect (feels human)
+    setTimeout(() => {
+        addMessage(data.reply, "bot");
+    }, 400);
+}
+
+/* ENTER KEY SUPPORT */
+document.getElementById("input").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+        sendMessage();
+    }
+});
+</script>
+
+</body>
+</html>
